@@ -1,13 +1,13 @@
 # To-Do-Android-Compose
 
-![Status](https://shields.io)
-![Platform](https://shields.io)
-![Language](https://shields.io)
-![UI](https://shields.io)
-![License](https://shields.io)
+![Status](https://shields.io/badge/Status-WorkInProgress-yellow)
+![Platform](https://shields.io/badge/Platform-Android-3DDC84?logo=android)
+![Language](https://shields.io/badge/Language-kotlin-7F52EE?logo=kotlin)
+![UI](https://shields.io/badge/UI-JetpackCompose-4285F4?logo=jetpackcompose)
+![License](https://shields.io/badge/Licence-MIT-lightgrey)
 
 ## Overview（概要）
-本プロジェクトは、レガシーな Android アプリ（Java / XML / 生SQLite / AlarmManager）を、**既存の仕様・ビジネスロジックを損なうことなく最新のモダンアーキテクチャ（Kotlin / Jetpack Compose / Room / Hilt / Coroutines & Flow）へ刷新（モダナイゼーション）**するリプレイスプロジェクトです。
+本プロジェクトは、レガシーな Android アプリ（Java / XML / 生SQLite / AlarmManager）を、 **既存の仕様・ビジネスロジックを損なうことなく最新のモダンアーキテクチャ（Kotlin / Jetpack Compose / Room / Hilt / Coroutines & Flow）へ刷新（モダナイゼーション）** するリプレイスプロジェクトです。
 
 ---
 
