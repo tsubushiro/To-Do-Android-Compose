@@ -12,9 +12,9 @@
 ---
 
 ## Credits / Original Project（出典・ライセンス）
-This project is a modernized version of **[To-Do-Android-Material](https://github.com)** created by **Deep Mehta** (licensed under the MIT License), rebuilt from scratch using modern Android development practices.
+This project is a modernized version of **[To-Do-Android-Material](https://github.com/deepmehtait/To-Do-Android-Material)** created by **Deep Mehta** (licensed under the MIT License), rebuilt from scratch using modern Android development practices.
 
-* **Original Repository**: [deepmehtait/To-Do-Android-Material](https://github.com)
+* **Original Repository**: [deepmehtait/To-Do-Android-Material](https://github.com/deepmehtait/To-Do-Android-Material)
 * **License**: MIT License（詳細は `LICENSE` ファイルを参照してください）
 
 ---
