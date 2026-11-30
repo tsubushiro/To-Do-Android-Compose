@@ -57,7 +57,7 @@ public class ToDoListAdapter extends RecyclerView.Adapter<ToDoListAdapter.ToDoLi
     }
 
     @Override
-    public void onBindViewHolder(ToDoListViewHolder holder, final int position) {
+    public void onBindViewHolder(ToDoListViewHolder holder, int position) {
         final ToDoData td = ToDoDataArrayList.get(position);
         holder.todoDetails.setText(td.getToDoTaskDetails());
         holder.todoNotes.setText(td.getToDoNotes());
@@ -140,6 +140,8 @@ public class ToDoListAdapter extends RecyclerView.Adapter<ToDoListAdapter.ToDoLi
                 save.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View view) {
+                        // クリックされた「その瞬間」の最新ポジションを取得
+                        int currentPos = holder.getAdapterPosition();
                         EditText todoText = (EditText) dialog.findViewById(R.id.input_task_desc);
                         EditText todoNote = (EditText) dialog.findViewById(R.id.input_task_notes);
                         CheckBox cb = (CheckBox) dialog.findViewById(R.id.checkbox);
@@ -165,7 +167,7 @@ public class ToDoListAdapter extends RecyclerView.Adapter<ToDoListAdapter.ToDoLi
                             }
                             SqliteHelper mysqlite = new SqliteHelper(view.getContext());
                             Cursor b = mysqlite.updateTask(updateTd);
-                            ToDoDataArrayList.set(position, updateTd);
+                            ToDoDataArrayList.set(currentPos, updateTd);
                             if (b.getCount() == 0) {
                                 //Toast.makeText(view.getContext(), "Some thing went wrong", Toast.LENGTH_SHORT).show();
                                 new Handler().post(new Runnable() {
