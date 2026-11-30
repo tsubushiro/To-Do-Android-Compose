@@ -150,8 +150,16 @@ public class MainActivity extends AppCompatActivity implements SwipeRefreshLayou
         myIntent.putExtra("TaskTitle", TaskTitle);
         myIntent.putExtra("TaskPrority",TaskPrority);
         myIntent.putExtra("id",_id);
+        // 修正前
+//        PendingIntent pendingIntent = PendingIntent.getBroadcast(MainActivity.this,
+//                _id, myIntent, PendingIntent.FLAG_ONE_SHOT);
+        // 修正後 (API 31+ では IMMUTABLE または MUTABLE の指定が必須)
+        int flags = PendingIntent.FLAG_ONE_SHOT;
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+            flags |= PendingIntent.FLAG_IMMUTABLE;
+        }
         PendingIntent pendingIntent = PendingIntent.getBroadcast(MainActivity.this,
-                _id, myIntent, PendingIntent.FLAG_ONE_SHOT);
+                _id, myIntent, flags);
         alarmManager.set(AlarmManager.RTC, Calendar_Object.getTimeInMillis() + time,
                 pendingIntent);
 

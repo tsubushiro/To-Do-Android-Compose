@@ -1,15 +1,18 @@
 package com.todo.deepmetha.todo.activity;
 
 import android.app.Notification;
+import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
 import android.graphics.Color;
 import android.media.RingtoneManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.IBinder;
 import androidx.annotation.Nullable;
+import androidx.core.app.NotificationCompat;
 
 import com.todo.deepmetha.todo.R;
 
@@ -44,39 +47,62 @@ public class NotificationService extends Service {
             String TaskTitle = b.getString("TaskTitle");
             String TaskPrority = b.getString("TaskPrority");
             int id = b.getInt("id");
-            /*
-         * When the user taps the notification we have to show the Home Screen
-		 * of our App, this job can be done with the help of the following
-		 * Intent.
-		 */
-            Intent intent1 = new Intent(this.getApplicationContext(), MainActivity.class);
 
-            intent1.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP
-                    | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            // 1. 通知チャネルの定義 (API 26以上で必要)
+            String CHANNEL_ID = "todo_channel_id";
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel channel = new NotificationChannel(
+                        CHANNEL_ID,
+                        "To Do Remainder Channel",
+                        // IMPORTANCE_HIGH にすることで「前面に出る」初期設定になる
+                        NotificationManager.IMPORTANCE_HIGH
+                );
+                channel.setDescription("Task Notifications");
+                channel.enableLights(true);
+                // ヘッドアップ通知にするためには、バイブレーションの設定もチャネル側で行うのが確実です
+                channel.enableVibration(true);
+                channel.setVibrationPattern(new long[]{1000, 1000, 1000, 1000, 1000});
+
+                mManager.createNotificationChannel(channel);
+            }
+
+            Intent intent1 = new Intent(this.getApplicationContext(), MainActivity.class);
+            intent1.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+
+            // 2. PendingIntent のフラグ修正 (API 31+ 対策)
+            int flags = PendingIntent.FLAG_ONE_SHOT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                flags |= PendingIntent.FLAG_IMMUTABLE; // または用途により MUTABLE
+            }
 
             PendingIntent pendingNotificationIntent = PendingIntent.getActivity(
-                    this.getApplicationContext(), id, intent1,
-                    PendingIntent.FLAG_ONE_SHOT);
-            Notification.Builder builder = new Notification.Builder(this.getApplicationContext());
-            builder.setAutoCancel(true);
-            builder.setContentTitle("To Do Remainder ");
-            builder.setContentText(TaskTitle);
-            builder.setSmallIcon(R.drawable.ic_notification);
-            builder.setContentIntent(pendingNotificationIntent);
-            builder.setOngoing(true);
-            builder.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION));
-            builder.setVibrate(new long[]{1000, 1000, 1000, 1000, 1000});
-            if (TaskPrority.matches("Normal")) {
+                    this.getApplicationContext(), id, intent1, flags);
+
+            // 3. NotificationCompat.Builder を使用 (android.app.Notification.Builder ではなく)
+            NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHANNEL_ID);
+            builder.setAutoCancel(true)
+                    .setContentTitle("To Do Remainder")
+                    .setContentText(TaskTitle)
+                    .setSmallIcon(R.drawable.ic_notification)
+                    .setContentIntent(pendingNotificationIntent)
+                    .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+                    // API 26 未満のデバイスに対してチャネル側で「バイブレーション」「前面に出す」
+                    .setVibrate(new long[]{1000, 1000, 1000, 1000, 1000})
+                    .setPriority( NotificationCompat.PRIORITY_HIGH)  ;
+
+            // 優先度による色の設定
+            if ("Normal".equals(TaskPrority)) {
                 builder.setLights(Color.BLUE, 3000, 3000);
-            } else if (TaskPrority.matches("Low")) {
+            } else if ("Low".equals(TaskPrority)) {
                 builder.setLights(Color.GREEN, 3000, 3000);
             } else {
                 builder.setLights(Color.RED, 3000, 3000);
             }
-            builder.setSubText("Prority: " + TaskPrority);   //API level 16
-            builder.build();
-            Notification myNotication = builder.getNotification();
-            mManager.notify(id, myNotication);
+
+            builder.setSubText("Priority: " + TaskPrority);
+
+            // 通知の表示
+            mManager.notify(id, builder.build());
         }
     }
 
