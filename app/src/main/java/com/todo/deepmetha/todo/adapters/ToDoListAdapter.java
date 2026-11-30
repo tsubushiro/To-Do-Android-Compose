@@ -79,6 +79,8 @@ public class ToDoListAdapter extends RecyclerView.Adapter<ToDoListAdapter.ToDoLi
         holder.deleteButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {
+                // クリックされた「その瞬間」の最新ポジションを取得
+                int currentPos = holder.getAdapterPosition();
                 int id = td.getToDoID();
                 SqliteHelper mysqlite = new SqliteHelper(view.getContext());
                 Cursor b = mysqlite.deleteTask(id);
@@ -88,10 +90,10 @@ public class ToDoListAdapter extends RecyclerView.Adapter<ToDoListAdapter.ToDoLi
                         @Override
                         public void run() {
                             // Code here will run in UI thread
-                            /* ToDoDataArrayList.remove(position);
-                            notifyItemRemoved(position);
-                            notifyItemRangeChanged(position,ToDoDataArrayList.size()); */
-                            //notifyDataSetChanged();
+                            ToDoDataArrayList.remove(currentPos);
+                            notifyItemRemoved(currentPos);
+                            notifyItemRangeChanged(currentPos,ToDoDataArrayList.size());
+//                            notifyDataSetChanged();
                         }
                     });
                 } else {
