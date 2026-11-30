@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.todo.deepmetha.todo">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application
         android:allowBackup="true"
@@ -11,22 +10,30 @@
         <!-- Splash Screen -->
         <activity
             android:name=".activity.SplashActivity"
-            android:theme="@style/SplashTheme">
+            android:theme="@style/SplashTheme"
+            android:exported="true"
+            >
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
         <!-- Main Activity -->
-        <activity android:name=".activity.MainActivity">
+        <activity android:name=".activity.MainActivity"
+            android:exported="true"
+            >
 
         </activity>
-        <receiver android:name=".activity.AlarmRecever" >
+        <receiver android:name=".activity.AlarmRecever"
+            android:exported="true"
+            android:enabled="true"
+            >
         </receiver>
 
         <service
             android:name=".activity.NotificationService"
-            android:enabled="true" />
+            android:enabled="true"
+            android:exported="true"/>
     </application>
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
