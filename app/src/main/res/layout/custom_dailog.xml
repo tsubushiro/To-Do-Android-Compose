@@ -13,7 +13,7 @@
         <!-- Heading -->
 
         <!-- Task Description -->
-        <android.support.design.widget.TextInputLayout
+        <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/toDoTextNotes"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -28,7 +28,7 @@
                 android:layout_height="wrap_content"
                 android:hint="Notes"
                 android:inputType="text" />
-        </android.support.design.widget.TextInputLayout>
+        </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
             android:id="@+id/textView"
@@ -38,7 +38,7 @@
             android:textAppearance="?android:attr/textAppearanceMedium"
             android:textColor="@color/primary" />
 
-        <android.support.design.widget.TextInputLayout
+        <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/toDoText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,7 +57,7 @@
 
                 <requestFocus />
             </EditText>
-        </android.support.design.widget.TextInputLayout>
+        </com.google.android.material.textfield.TextInputLayout>
 
         <TextView
             android:id="@+id/prority"
@@ -138,7 +138,7 @@
             android:gravity="center"
             android:orientation="horizontal">
 
-            <android.support.design.widget.TextInputLayout
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/toDoTextTime"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -156,7 +156,7 @@
                     android:gravity="center"
                     android:hint="Remind me in"
                     android:inputType="number" />
-            </android.support.design.widget.TextInputLayout>
+            </com.google.android.material.textfield.TextInputLayout>
 
             <Spinner
                 android:id="@+id/spinner"
@@ -172,7 +172,7 @@
         </LinearLayout>
 
 
-        <android.support.v7.widget.AppCompatButton
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_save"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
@@ -189,9 +189,9 @@
             android:textColorLink="@color/primary"
             android:textSize="15sp">
 
-        </android.support.v7.widget.AppCompatButton>
+        </androidx.appcompat.widget.AppCompatButton>
 
-        <android.support.v7.widget.AppCompatButton
+        <androidx.appcompat.widget.AppCompatButton
             android:id="@+id/btn_cancel"
             style="?android:attr/borderlessButtonStyle"
             android:layout_width="wrap_content"
@@ -207,7 +207,7 @@
             android:textColorLink="@color/primary"
             android:textSize="15sp">
 
-        </android.support.v7.widget.AppCompatButton>
+        </androidx.appcompat.widget.AppCompatButton>
 
     </RelativeLayout>
 </ScrollView>
