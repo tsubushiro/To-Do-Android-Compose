@@ -1,11 +1,13 @@
 package com.todo.deepmetha.todo.activity;
 
+import android.Manifest;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.RingtoneManager;
 import android.os.Build;
@@ -13,6 +15,7 @@ import android.os.Bundle;
 import android.os.IBinder;
 import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
 
 import com.todo.deepmetha.todo.R;
 
@@ -101,8 +104,12 @@ public class NotificationService extends Service {
 
             builder.setSubText("Priority: " + TaskPrority);
 
-            // 通知の表示
-            mManager.notify(id, builder.build());
+            // 通知の表示 (Android 13+ では POST_NOTIFICATIONS 権限が必要)
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+                    || ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    == PackageManager.PERMISSION_GRANTED) {
+                mManager.notify(id, builder.build());
+            }
         }
     }
 
