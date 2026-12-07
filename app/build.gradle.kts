@@ -1,3 +1,7 @@
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -5,6 +9,21 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.hilt.android)
+}
+
+// 現在の日時を "yyyyMMddHHmm" 形式で取得する関数
+fun getCurrentDateTime(): String {
+//    val dateFormat = SimpleDateFormat("yyyyMMddHHmm", Locale.JAPAN)
+    val dateFormat = SimpleDateFormat("MMddHHmm", Locale.JAPAN)
+    return dateFormat.format(Date())
+}
+// Gitハッシュを取得する関数
+fun getGitHash(): String {
+    val process = ProcessBuilder("git", "rev-parse", "--short", "HEAD")
+        .redirectOutput(ProcessBuilder.Redirect.PIPE)
+        .start()
+    process.waitFor()
+    return process.inputStream.bufferedReader().readText().trim()
 }
 
 android {
@@ -20,6 +39,10 @@ android {
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // ★データベースのバージョンを一元管理★
+        // Roomの @Database(version = X) や他のロジックで使用する
+        buildConfigField("int", "DATABASE_VERSION", "2") // 旧アプリのDBのマイグレーションのために使用
     }
 
     buildTypes {
@@ -29,6 +52,10 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            buildConfigField("boolean","DEBUG","false")
+        }
+        debug {
+            buildConfigField("boolean", "DEBUG","true")
         }
     }
 
