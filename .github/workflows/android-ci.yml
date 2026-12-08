@@ -6,6 +6,8 @@ on:
       - master
       - "feature/**"
       - "develop/**"
+    paths:
+      - '!.github/workflows/**' #ワークフローのプッシュ誤爆回避
   pull_request:
     branches:
       - master
