@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+
     <application
         android:name="com.tsubushiro.todocompose.ToDoApplication"
         android:allowBackup="true"
@@ -8,36 +13,52 @@
         android:label="@string/app_name"
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
-        <!-- Splash Screen -->
+
+        <!-- Splash Screen (旧・Phase 4で削除予定) -->
         <activity
             android:name=".activity.SplashActivity"
-            android:theme="@style/SplashTheme"
             android:exported="true"
-            >
+            android:theme="@style/SplashTheme">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Main Activity -->
-        <activity android:name=".activity.MainActivity"
-            android:exported="true"
-            >
 
-        </activity>
-        <receiver android:name=".activity.AlarmRecever"
-            android:exported="true"
+        <!-- Main Activity (旧・Phase 4で削除予定) -->
+        <activity
+            android:name=".activity.MainActivity"
+            android:exported="true" />
+
+        <!-- 旧通知コンポーネント (Phase 4で削除予定) -->
+        <receiver
+            android:name=".activity.AlarmRecever"
             android:enabled="true"
-            >
-        </receiver>
+            android:exported="false" />
 
         <service
             android:name=".activity.NotificationService"
             android:enabled="true"
-            android:exported="true"/>
+            android:exported="false" />
+
+        <!-- 新・リマインダー受信 Receiver -->
+        <receiver
+            android:name="com.tsubushiro.todocompose.notification.ReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <!-- 新・端末再起動 / 厳密アラーム権限変更受信 Receiver
+             ※ Phase 2 並行運用中は旧 SqliteHelper(v1) との DB ダウングレード衝突を防ぐため enabled="false" とし、
+                Phase 3 の新 Compose UI 切替時に enabled="true" へ有効化する -->
+        <receiver
+            android:name="com.tsubushiro.todocompose.notification.BootReceiver"
+            android:enabled="false"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
     </application>
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
-    <uses-permission android:name="android.permission.VIBRATE"/>
 </manifest>

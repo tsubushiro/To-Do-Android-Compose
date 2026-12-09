@@ -1,7 +1,7 @@
 package com.tsubushiro.todocompose.di
 
-import com.tsubushiro.todocompose.data.scheduler.NoOpReminderScheduler
 import com.tsubushiro.todocompose.domain.scheduler.ReminderScheduler
+import com.tsubushiro.todocompose.notification.AlarmManagerReminderScheduler
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -15,6 +15,6 @@ abstract class NotificationModule {
     @Binds
     @Singleton
     abstract fun bindReminderScheduler(
-        impl: NoOpReminderScheduler
+        impl: AlarmManagerReminderScheduler
     ): ReminderScheduler
 }
