@@ -1,6 +1,11 @@
 name: Android CI
-# 入力があればその値を、未指定ならデフォルトのタイトルを表示
-run-name: "${{ inputs.title || '手動実行' }} (@${{ github.actor }})"
+# push時はコミットメッセージ、手動時は指定タイトル or '手動実行' を表示
+run-name: >-
+  ${{ 
+    github.event_name == 'push' && github.event.head_commit.message || 
+    inputs.title || 
+    '手動実行' 
+  }} (@${{ github.actor }})
 
 on:
   push:
