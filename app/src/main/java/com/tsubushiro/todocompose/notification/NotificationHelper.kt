@@ -13,8 +13,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.todo.deepmetha.todo.R
-import com.todo.deepmetha.todo.activity.MainActivity
 import com.tsubushiro.todocompose.domain.model.Priority
+import com.tsubushiro.todocompose.ui.MainActivity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -55,7 +55,6 @@ class NotificationHelper @Inject constructor(
             return
         }
 
-        // Phase 3 で新 MainActivity へ切り替えた際は遷移先クラスも更新する
         val contentIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra(EXTRA_TASK_ID, taskId)

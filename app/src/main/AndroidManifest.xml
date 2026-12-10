@@ -14,31 +14,34 @@
         android:supportsRtl="true"
         android:theme="@style/AppTheme">
 
-        <!-- Splash Screen (旧・Phase 4で削除予定) -->
+        <!-- 新・Single Activity (Compose UI ランチャー) -->
         <activity
-            android:name=".activity.SplashActivity"
+            android:name="com.tsubushiro.todocompose.ui.MainActivity"
             android:exported="true"
-            android:theme="@style/SplashTheme">
+            android:theme="@style/Theme.ToDoCompose.Splash">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
 
-        <!-- Main Activity (旧・Phase 4で削除予定) -->
+        <!-- 旧 Activity (Phase 4で削除予定) -->
+        <activity
+            android:name=".activity.SplashActivity"
+            android:exported="false" />
         <activity
             android:name=".activity.MainActivity"
-            android:exported="true" />
+            android:exported="false" />
 
         <!-- 旧通知コンポーネント (Phase 4で削除予定) -->
         <receiver
             android:name=".activity.AlarmRecever"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="false" />
 
         <service
             android:name=".activity.NotificationService"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="false" />
 
         <!-- 新・リマインダー受信 Receiver -->
@@ -47,12 +50,10 @@
             android:enabled="true"
             android:exported="false" />
 
-        <!-- 新・端末再起動 / 厳密アラーム権限変更受信 Receiver
-             ※ Phase 2 並行運用中は旧 SqliteHelper(v1) との DB ダウングレード衝突を防ぐため enabled="false" とし、
-                Phase 3 の新 Compose UI 切替時に enabled="true" へ有効化する -->
+        <!-- 新・端末再起動 / 厳密アラーム権限変更受信 Receiver (有効化) -->
         <receiver
             android:name="com.tsubushiro.todocompose.notification.BootReceiver"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
