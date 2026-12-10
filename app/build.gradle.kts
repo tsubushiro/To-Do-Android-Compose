@@ -27,8 +27,7 @@ fun getGitHash(): String {
 }
 
 android {
-    // Phase 4 で旧 Java / XML コードを削除するタイミングで com.tsubushiro.todocompose へ切替予定
-    namespace = "com.todo.deepmetha.todo"
+    namespace = "com.tsubushiro.todocompose"
     compileSdk = 36
 
     defaultConfig {
@@ -121,13 +120,6 @@ dependencies {
 
     // Coroutines
     implementation(libs.kotlinx.coroutines.android)
-
-    // Legacy UI dependencies (Phase 4 で旧 Java / XML とともに削除予定)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.google.material)
-    implementation(libs.androidx.recyclerview)
-    implementation(libs.androidx.cardview)
-    implementation(libs.androidx.swiperefreshlayout)
 
     // Unit Tests
     testImplementation(libs.junit)

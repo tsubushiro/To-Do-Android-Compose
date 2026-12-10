@@ -12,7 +12,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
-import com.todo.deepmetha.todo.R
+import com.tsubushiro.todocompose.R
 import com.tsubushiro.todocompose.domain.model.Priority
 import com.tsubushiro.todocompose.ui.MainActivity
 import dagger.hilt.android.qualifiers.ApplicationContext
