@@ -81,6 +81,14 @@ android {
     testOptions {
         unitTests {
             isIncludeAndroidResources = true
+            all {
+                // Maven Central の代わりに高速・安定な Google の Maven Central ミラーを使用
+                it.systemProperty(
+                    "robolectric.dependency.repo.url",
+                    "https://googleapis.com"
+                )
+                it.systemProperty("robolectric.dependency.repo.id", "google-mirror")
+            }
         }
     }
 }
