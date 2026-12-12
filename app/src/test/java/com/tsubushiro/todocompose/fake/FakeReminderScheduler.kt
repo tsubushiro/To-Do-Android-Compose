@@ -5,9 +5,8 @@ import com.tsubushiro.todocompose.domain.model.Task
 import com.tsubushiro.todocompose.domain.scheduler.ReminderScheduler
 
 class FakeReminderScheduler(
-    var nextScheduleResult: ReminderScheduleResult = ReminderScheduleResult.ExactScheduled
+    var nextScheduleResult: ReminderScheduleResult = ReminderScheduleResult.ExactScheduled,
 ) : ReminderScheduler {
-
     private val _scheduledTasks = mutableListOf<Task>()
     val scheduledTasks: List<Task> get() = _scheduledTasks
 
@@ -23,4 +22,3 @@ class FakeReminderScheduler(
         _canceledTaskIds.add(taskId)
     }
 }
-

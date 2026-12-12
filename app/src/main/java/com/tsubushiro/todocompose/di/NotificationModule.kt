@@ -11,10 +11,7 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class NotificationModule {
-
     @Binds
     @Singleton
-    abstract fun bindReminderScheduler(
-        impl: AlarmManagerReminderScheduler
-    ): ReminderScheduler
+    abstract fun bindReminderScheduler(impl: AlarmManagerReminderScheduler): ReminderScheduler
 }

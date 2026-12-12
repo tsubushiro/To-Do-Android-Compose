@@ -5,13 +5,11 @@ import com.tsubushiro.todocompose.domain.model.Priority
 import java.time.LocalDate
 
 class Converters {
-
     @TypeConverter
     fun fromPriority(priority: Priority): String = priority.name
 
     @TypeConverter
-    fun toPriority(value: String): Priority =
-        runCatching { Priority.valueOf(value) }.getOrDefault(Priority.NORMAL)
+    fun toPriority(value: String): Priority = runCatching { Priority.valueOf(value) }.getOrDefault(Priority.NORMAL)
 
     @TypeConverter
     fun fromLocalDate(date: LocalDate?): Long? = date?.toEpochDay()
@@ -19,4 +17,3 @@ class Converters {
     @TypeConverter
     fun toLocalDate(epochDay: Long?): LocalDate? = epochDay?.let(LocalDate::ofEpochDay)
 }
-

@@ -20,70 +20,74 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class TaskListViewModel @Inject constructor(
-    observeTasksUseCase: ObserveTasksUseCase,
-    private val toggleTaskCompletionUseCase: ToggleTaskCompletionUseCase,
-    private val deleteTaskUseCase: DeleteTaskUseCase,
-    private val createTaskUseCase: CreateTaskUseCase,
-    private val timeProvider: TimeProvider
-) : ViewModel() {
+class TaskListViewModel
+    @Inject
+    constructor(
+        observeTasksUseCase: ObserveTasksUseCase,
+        private val toggleTaskCompletionUseCase: ToggleTaskCompletionUseCase,
+        private val deleteTaskUseCase: DeleteTaskUseCase,
+        private val createTaskUseCase: CreateTaskUseCase,
+        private val timeProvider: TimeProvider,
+    ) : ViewModel() {
+        val uiState: StateFlow<TaskListUiState> =
+            observeTasksUseCase()
+                .map { tasks ->
+                    TaskListUiState(
+                        tasks = tasks,
+                        today = timeProvider.today(),
+                        isLoading = false,
+                    )
+                }.stateIn(
+                    scope = viewModelScope,
+                    started = SharingStarted.WhileSubscribed(5_000L),
+                    initialValue = TaskListUiState(today = timeProvider.today(), isLoading = true),
+                )
 
-    val uiState: StateFlow<TaskListUiState> = observeTasksUseCase()
-        .map { tasks ->
-            TaskListUiState(
-                tasks = tasks,
-                today = timeProvider.today(),
-                isLoading = false
-            )
-        }
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000L),
-            initialValue = TaskListUiState(today = timeProvider.today(), isLoading = true)
-        )
+        private val _uiEvent = Channel<TaskListUiEvent>(Channel.BUFFERED)
+        val uiEvent: Flow<TaskListUiEvent> = _uiEvent.receiveAsFlow()
 
-    private val _uiEvent = Channel<TaskListUiEvent>(Channel.BUFFERED)
-    val uiEvent: Flow<TaskListUiEvent> = _uiEvent.receiveAsFlow()
+        private var recentlyDeletedTask: Task? = null
 
-    private var recentlyDeletedTask: Task? = null
-
-    fun onToggleComplete(taskId: Long, isCompleted: Boolean) {
-        viewModelScope.launch {
-            toggleTaskCompletionUseCase(taskId, isCompleted)
-        }
-    }
-
-    fun onDeleteTask(task: Task) {
-        viewModelScope.launch {
-            recentlyDeletedTask = task
-            deleteTaskUseCase(task.id)
-            _uiEvent.send(TaskListUiEvent.ShowUndoDeleteSnackbar(task.title))
-        }
-    }
-
-    fun onUndoDelete() {
-        val target = recentlyDeletedTask ?: return
-        recentlyDeletedTask = null
-        viewModelScope.launch {
-            val now = timeProvider.currentTimeMillis()
-            // 完了済みタスクの復元時は不要なアラーム登録を避けるためリマインダーは復元しない
-            val validReminder = if (target.isCompleted) {
-                null
-            } else {
-                target.reminderAtEpochMillis?.takeIf { it > now }
+        fun onToggleComplete(
+            taskId: Long,
+            isCompleted: Boolean,
+        ) {
+            viewModelScope.launch {
+                toggleTaskCompletionUseCase(taskId, isCompleted)
             }
-            createTaskUseCase(
-                title = target.title,
-                notes = target.notes,
-                priority = target.priority,
-                dueDate = target.dueDate,
-                reminderAtEpochMillis = validReminder
-            ).onSuccess { (newId, _) ->
-                if (target.isCompleted) {
-                    toggleTaskCompletionUseCase(newId, true)
+        }
+
+        fun onDeleteTask(task: Task) {
+            viewModelScope.launch {
+                recentlyDeletedTask = task
+                deleteTaskUseCase(task.id)
+                _uiEvent.send(TaskListUiEvent.ShowUndoDeleteSnackbar(task.title))
+            }
+        }
+
+        fun onUndoDelete() {
+            val target = recentlyDeletedTask ?: return
+            recentlyDeletedTask = null
+            viewModelScope.launch {
+                val now = timeProvider.currentTimeMillis()
+                // 完了済みタスクの復元時は不要なアラーム登録を避けるためリマインダーは復元しない
+                val validReminder =
+                    if (target.isCompleted) {
+                        null
+                    } else {
+                        target.reminderAtEpochMillis?.takeIf { it > now }
+                    }
+                createTaskUseCase(
+                    title = target.title,
+                    notes = target.notes,
+                    priority = target.priority,
+                    dueDate = target.dueDate,
+                    reminderAtEpochMillis = validReminder,
+                ).onSuccess { (newId, _) ->
+                    if (target.isCompleted) {
+                        toggleTaskCompletionUseCase(newId, true)
+                    }
                 }
             }
         }
     }
-}
-

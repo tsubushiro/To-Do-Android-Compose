@@ -11,11 +11,7 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class TimeModule {
-
     @Binds
     @Singleton
-    abstract fun bindTimeProvider(
-        impl: SystemTimeProvider
-    ): TimeProvider
+    abstract fun bindTimeProvider(impl: SystemTimeProvider): TimeProvider
 }
-

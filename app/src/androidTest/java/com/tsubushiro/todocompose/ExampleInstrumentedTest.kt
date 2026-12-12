@@ -14,4 +14,3 @@ class ExampleInstrumentedTest {
         assertEquals("com.tsubushiro.todocompose", appContext.packageName)
     }
 }
-

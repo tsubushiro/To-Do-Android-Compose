@@ -1,17 +1,31 @@
-# Add project specific ProGuard rules here.
-# By default, the flags in this file are appended to flags specified
-# in /Users/deepmetha/Library/Android/sdk/tools/proguard/proguard-android.txt
-# You can edit the include path and order by changing the proguardFiles
-# directive in build.gradle.
-#
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# --- Kotlinx Serialization (Type-Safe Navigation の ToDoRoute 保護) ---
+-keepattributes *Annotation*, InnerClasses
+-dontnote kotlinx.serialization.AnnotationsKt
 
-# Add any project specific keep options here:
+-keepclassmembers class kotlinx.serialization.json.** {
+    *** Companion;
+}
+-keepclasseswithmembers class kotlinx.serialization.json.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+-keep,includedescriptorclasses class com.tsubushiro.todocompose.ui.navigation.** { *; }
+-keep,includedescriptorclasses class com.tsubushiro.todocompose.ui.navigation.**$$serializer { *; }
+-keepclassmembers class com.tsubushiro.todocompose.ui.navigation.** {
+    *** Companion;
+}
+-keepclasseswithmembers class com.tsubushiro.todocompose.ui.navigation.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# --- Domain Enum (Room Converters / ReminderReceiver で valueOf() を使用) ---
+-keepclassmembers enum com.tsubushiro.todocompose.domain.model.Priority { *; }
+
+# --- Room Database ---
+-keep class * extends androidx.room.RoomDatabase
+-dontwarn androidx.room.paging.**
+
+# --- Coroutines ---
+-keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
+-keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
+-dontwarn kotlinx.coroutines.flow.**

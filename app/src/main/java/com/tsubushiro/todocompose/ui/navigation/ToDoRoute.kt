@@ -8,6 +8,7 @@ sealed interface ToDoRoute {
 
     /** taskId == null の場合は新規作成、非 null の場合は既存タスク編集 */
     @Serializable
-    data class TaskEditor(val taskId: Long? = null) : ToDoRoute
+    data class TaskEditor(
+        val taskId: Long? = null,
+    ) : ToDoRoute
 }
-

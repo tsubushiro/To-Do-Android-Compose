@@ -7,7 +7,6 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class ToDoApplication : Application() {
-
     @Inject
     lateinit var notificationHelper: NotificationHelper
 

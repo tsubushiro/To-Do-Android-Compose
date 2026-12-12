@@ -23,7 +23,6 @@ import org.robolectric.shadows.ShadowAlarmManager
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
 class AlarmManagerReminderSchedulerTest {
-
     private lateinit var context: Context
     private lateinit var alarmManager: AlarmManager
     private lateinit var shadowAlarmManager: ShadowAlarmManager
@@ -90,11 +89,12 @@ class AlarmManagerReminderSchedulerTest {
         scheduler.schedule(initialTask)
         assertEquals(1, shadowAlarmManager.scheduledAlarms.size)
 
-        val updatedTask = initialTask.copy(
-            title = "新タイトル",
-            priority = Priority.LOW,
-            reminderAtEpochMillis = 1_766_000_999_000L
-        )
+        val updatedTask =
+            initialTask.copy(
+                title = "新タイトル",
+                priority = Priority.LOW,
+                reminderAtEpochMillis = 1_766_000_999_000L,
+            )
         val result = scheduler.schedule(updatedTask)
 
         assertEquals(ReminderScheduleResult.ExactScheduled, result)
@@ -148,7 +148,7 @@ class AlarmManagerReminderSchedulerTest {
         title: String = "サンプルタスク",
         priority: Priority = Priority.HIGH,
         isCompleted: Boolean = false,
-        reminderAt: Long? = null
+        reminderAt: Long? = null,
     ) = Task(
         id = id,
         title = title,
@@ -158,7 +158,6 @@ class AlarmManagerReminderSchedulerTest {
         dueDate = null,
         reminderAtEpochMillis = reminderAt,
         createdAtEpochMillis = 1_000L,
-        updatedAtEpochMillis = 1_000L
+        updatedAtEpochMillis = 1_000L,
     )
 }
-

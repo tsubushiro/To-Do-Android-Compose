@@ -9,11 +9,13 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class ReminderReceiver : BroadcastReceiver() {
-
     @Inject
     lateinit var notificationHelper: NotificationHelper
 
-    override fun onReceive(context: Context, intent: Intent?) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent?,
+    ) {
         handleReceive(intent)
     }
 
@@ -28,14 +30,15 @@ class ReminderReceiver : BroadcastReceiver() {
         if (taskId <= 0L || title.isBlank()) return
 
         val priorityName = intent.getStringExtra(EXTRA_TASK_PRIORITY)
-        val priority = runCatching {
-            Priority.valueOf(priorityName.orEmpty())
-        }.getOrDefault(Priority.NORMAL)
+        val priority =
+            runCatching {
+                Priority.valueOf(priorityName.orEmpty())
+            }.getOrDefault(Priority.NORMAL)
 
         notificationHelper.showTaskReminder(
             taskId = taskId,
             title = title,
-            priority = priority
+            priority = priority,
         )
     }
 
@@ -46,4 +49,3 @@ class ReminderReceiver : BroadcastReceiver() {
         const val EXTRA_TASK_PRIORITY = "extra_task_priority"
     }
 }
-

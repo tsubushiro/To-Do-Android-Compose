@@ -26,4 +26,3 @@ val OnSecondaryContainerDark = Color(0xFFD3E5F5)
 val PriorityHighColor = Color(0xFFE53935)
 val PriorityNormalColor = Color(0xFF0288D1)
 val PriorityLowColor = Color(0xFF2E7D32)
-

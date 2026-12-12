@@ -59,6 +59,9 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
+      - name: Run ktlint & detekt
+        run: ./gradlew ktlintCheck detekt --stacktrace
+
       - name: Run Unit Tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
@@ -82,5 +85,15 @@ jobs:
         with:
           name: unit-test-report-debug
           path: app/build/reports/tests/testDebugUnitTest/
+          if-no-files-found: ignore
+
+      - name: Upload Static Analysis Reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-reports
+          path: |
+            app/build/reports/ktlint/
+            app/build/reports/detekt/
           if-no-files-found: ignore
 

@@ -16,12 +16,12 @@ private const val KEY_SHOW_INEXACT_ALARM_NOTICE = "show_inexact_alarm_notice"
 @Composable
 fun ToDoNavHost(
     modifier: Modifier = Modifier,
-    navController: NavHostController = rememberNavController()
+    navController: NavHostController = rememberNavController(),
 ) {
     NavHost(
         navController = navController,
         startDestination = ToDoRoute.TaskList,
-        modifier = modifier
+        modifier = modifier,
     ) {
         composable<ToDoRoute.TaskList> { backStackEntry ->
             val showInexactAlarmNotice by backStackEntry.savedStateHandle
@@ -36,9 +36,9 @@ fun ToDoNavHost(
                     navController.navigate(ToDoRoute.TaskEditor(taskId = taskId))
                 },
                 showInexactAlarmNotice = showInexactAlarmNotice,
-                onInexactAlarmNoticeShown = {
+                onDismissInexactAlarmNotice = {
                     backStackEntry.savedStateHandle[KEY_SHOW_INEXACT_ALARM_NOTICE] = false
-                }
+                },
             )
         }
 
@@ -51,9 +51,8 @@ fun ToDoNavHost(
                             ?.set(KEY_SHOW_INEXACT_ALARM_NOTICE, true)
                     }
                     navController.popBackStack()
-                }
+                },
             )
         }
     }
 }
-

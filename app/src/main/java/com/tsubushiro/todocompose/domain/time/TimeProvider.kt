@@ -7,9 +7,12 @@ import java.time.ZoneId
 
 interface TimeProvider {
     fun currentTimeMillis(): Long
+
     fun currentInstant(): Instant = Instant.ofEpochMilli(currentTimeMillis())
+
     fun zoneId(): ZoneId
+
     fun today(): LocalDate = currentInstant().atZone(zoneId()).toLocalDate()
+
     fun now(): LocalDateTime = currentInstant().atZone(zoneId()).toLocalDateTime()
 }
-

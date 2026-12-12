@@ -6,6 +6,5 @@ import java.time.LocalDate
 data class TaskListUiState(
     val tasks: List<Task> = emptyList(),
     val today: LocalDate = LocalDate.now(),
-    val isLoading: Boolean = true
+    val isLoading: Boolean = true,
 )
-

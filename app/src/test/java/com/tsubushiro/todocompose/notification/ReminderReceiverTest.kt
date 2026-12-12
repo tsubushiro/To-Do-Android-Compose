@@ -23,7 +23,6 @@ import org.robolectric.shadows.ShadowNotificationManager
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
 class ReminderReceiverTest {
-
     private lateinit var application: Application
     private lateinit var notificationManager: NotificationManager
     private lateinit var shadowNotificationManager: ShadowNotificationManager
@@ -38,21 +37,23 @@ class ReminderReceiverTest {
         notificationHelper = NotificationHelper(application)
         notificationHelper.createNotificationChannel()
 
-        receiver = ReminderReceiver().apply {
-            this.notificationHelper = this@ReminderReceiverTest.notificationHelper
-        }
+        receiver =
+            ReminderReceiver().apply {
+                this.notificationHelper = this@ReminderReceiverTest.notificationHelper
+            }
     }
 
     @Test
     fun handleReceive_validReminderWithPermission_postsNotification() {
         shadowOf(application).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
-        val intent = Intent(application, ReminderReceiver::class.java).apply {
-            action = ReminderReceiver.ACTION_SHOW_REMINDER
-            putExtra(ReminderReceiver.EXTRA_TASK_ID, 7L)
-            putExtra(ReminderReceiver.EXTRA_TASK_TITLE, "牛乳を買う")
-            putExtra(ReminderReceiver.EXTRA_TASK_PRIORITY, Priority.HIGH.name)
-        }
+        val intent =
+            Intent(application, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_SHOW_REMINDER
+                putExtra(ReminderReceiver.EXTRA_TASK_ID, 7L)
+                putExtra(ReminderReceiver.EXTRA_TASK_TITLE, "牛乳を買う")
+                putExtra(ReminderReceiver.EXTRA_TASK_PRIORITY, Priority.HIGH.name)
+            }
 
         receiver.handleReceive(intent)
 
@@ -67,12 +68,13 @@ class ReminderReceiverTest {
     fun handleReceive_withoutPostNotificationsPermission_doesNotPostOrCrash() {
         shadowOf(application).denyPermissions(Manifest.permission.POST_NOTIFICATIONS)
 
-        val intent = Intent(application, ReminderReceiver::class.java).apply {
-            action = ReminderReceiver.ACTION_SHOW_REMINDER
-            putExtra(ReminderReceiver.EXTRA_TASK_ID, 8L)
-            putExtra(ReminderReceiver.EXTRA_TASK_TITLE, "権限なしテスト")
-            putExtra(ReminderReceiver.EXTRA_TASK_PRIORITY, Priority.NORMAL.name)
-        }
+        val intent =
+            Intent(application, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_SHOW_REMINDER
+                putExtra(ReminderReceiver.EXTRA_TASK_ID, 8L)
+                putExtra(ReminderReceiver.EXTRA_TASK_TITLE, "権限なしテスト")
+                putExtra(ReminderReceiver.EXTRA_TASK_PRIORITY, Priority.NORMAL.name)
+            }
 
         receiver.handleReceive(intent)
 
@@ -86,14 +88,14 @@ class ReminderReceiverTest {
         // 別アクション
         receiver.handleReceive(Intent("com.example.OTHER_ACTION"))
         // ID不正
-        val invalidIdIntent = Intent(application, ReminderReceiver::class.java).apply {
-            action = ReminderReceiver.ACTION_SHOW_REMINDER
-            putExtra(ReminderReceiver.EXTRA_TASK_ID, -1L)
-            putExtra(ReminderReceiver.EXTRA_TASK_TITLE, "無効ID")
-        }
+        val invalidIdIntent =
+            Intent(application, ReminderReceiver::class.java).apply {
+                action = ReminderReceiver.ACTION_SHOW_REMINDER
+                putExtra(ReminderReceiver.EXTRA_TASK_ID, -1L)
+                putExtra(ReminderReceiver.EXTRA_TASK_TITLE, "無効ID")
+            }
         receiver.handleReceive(invalidIdIntent)
 
         assertTrue(shadowNotificationManager.allNotifications.isEmpty())
     }
 }
-

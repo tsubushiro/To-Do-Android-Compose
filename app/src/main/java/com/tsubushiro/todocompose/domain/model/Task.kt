@@ -11,6 +11,5 @@ data class Task(
     val dueDate: LocalDate? = null,
     val reminderAtEpochMillis: Long? = null,
     val createdAtEpochMillis: Long,
-    val updatedAtEpochMillis: Long
+    val updatedAtEpochMillis: Long,
 )
-

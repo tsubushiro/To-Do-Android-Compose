@@ -1,6 +1,7 @@
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
@@ -9,7 +10,21 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.google.devtools.ksp)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.detekt)
 }
+
+val localProperties =
+    Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) {
+            file.inputStream().use { load(it) }
+        }
+    }
+
+fun getSigningSecret(key: String): String? =
+    localProperties.getProperty(key)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(key)?.takeIf { it.isNotBlank() }
 
 // 現在の日時を "yyyyMMddHHmm" 形式で取得する関数
 fun getCurrentDateTime(): String {
@@ -17,13 +32,18 @@ fun getCurrentDateTime(): String {
     val dateFormat = SimpleDateFormat("MMddHHmm", Locale.JAPAN)
     return dateFormat.format(Date())
 }
+
 // Gitハッシュを取得する関数
 fun getGitHash(): String {
-    val process = ProcessBuilder("git", "rev-parse", "--short", "HEAD")
-        .redirectOutput(ProcessBuilder.Redirect.PIPE)
-        .start()
+    val process =
+        ProcessBuilder("git", "rev-parse", "--short", "HEAD")
+            .redirectOutput(ProcessBuilder.Redirect.PIPE)
+            .start()
     process.waitFor()
-    return process.inputStream.bufferedReader().readText().trim()
+    return process.inputStream
+        .bufferedReader()
+        .readText()
+        .trim()
 }
 
 android {
@@ -44,17 +64,41 @@ android {
         buildConfigField("int", "DATABASE_VERSION", "2") // 旧アプリのDBのマイグレーションのために使用
     }
 
+    val releaseKeystoreFile = file(getSigningSecret("KEYSTORE_FILE") ?: "release-key.jks")
+    val releaseStorePassword = getSigningSecret("KEYSTORE_PASSWORD")
+    val releaseKeyAlias = getSigningSecret("KEY_ALIAS")
+    val releaseKeyPassword = getSigningSecret("KEY_PASSWORD")
+    val hasReleaseSigning =
+        releaseKeystoreFile.exists() &&
+            !releaseStorePassword.isNullOrBlank() &&
+            !releaseKeyAlias.isNullOrBlank() &&
+            !releaseKeyPassword.isNullOrBlank()
+
+    signingConfigs {
+        create("release") {
+            storeFile = releaseKeystoreFile
+            storePassword = releaseStorePassword
+            keyAlias = releaseKeyAlias
+            keyPassword = releaseKeyPassword
+        }
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            // Keystore ファイルと署名情報 3 点がすべて揃っている場合のみ release 署名を適用
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
+                "proguard-rules.pro",
             )
-            buildConfigField("boolean","DEBUG","false")
+            buildConfigField("boolean", "DEBUG", "false")
         }
         debug {
-            buildConfigField("boolean", "DEBUG","true")
+            buildConfigField("boolean", "DEBUG", "true")
         }
     }
 
@@ -85,7 +129,7 @@ android {
                 // Maven Central の代わりに高速・安定な Google の Maven Central ミラーを使用
                 it.systemProperty(
                     "robolectric.dependency.repo.url",
-                    "https://maven-central.storage-download.googleapis.com/maven2/"
+                    "https://maven-central.storage-download.googleapis.com/maven2/",
                 )
                 it.systemProperty("robolectric.dependency.repo.id", "google-mirror")
             }
@@ -95,6 +139,26 @@ android {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+}
+
+ktlint {
+    version.set(libs.versions.ktlintEngine.get())
+    android.set(true)
+    ignoreFailures.set(false)
+    reporters {
+        reporter(org.jlleitschuh.gradle.ktlint.reporter.ReporterType.PLAIN)
+        reporter(org.jlleitschuh.gradle.ktlint.reporter.ReporterType.CHECKSTYLE)
+    }
+    filter {
+        exclude("**/generated/**")
+        exclude("**/build/**")
+    }
+}
+
+detekt {
+    buildUponDefaultConfig = true
+    allRules = false
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
 }
 
 dependencies {
@@ -149,5 +213,7 @@ dependencies {
     // Debug
     debugImplementation(libs.androidx.ui.tooling)
     debugImplementation(libs.androidx.ui.test.manifest)
-}
 
+    // Static Analysis
+    ktlintRuleset(libs.ktlint.compose)
+}

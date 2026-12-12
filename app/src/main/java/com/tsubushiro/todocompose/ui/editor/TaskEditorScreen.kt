@@ -62,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,12 +84,14 @@ import java.time.format.DateTimeFormatter
 @Composable
 fun TaskEditorScreen(
     onNavigateBack: (showInexactAlarmNotice: Boolean) -> Unit,
-    viewModel: TaskEditorViewModel = hiltViewModel()
+    modifier: Modifier = Modifier,
+    viewModel: TaskEditorViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
+    val currentOnNavigateBack by rememberUpdatedState(onNavigateBack)
 
     var showDueDatePicker by remember { mutableStateOf(false) }
     var showReminderDatePicker by remember { mutableStateOf(false) }
@@ -101,20 +104,21 @@ fun TaskEditorScreen(
         onPauseOrDispose {}
     }
 
-    val notificationPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { isGranted ->
-        if (!isGranted) {
-            coroutineScope.launch {
-                snackbarHostState.showSnackbar("通知権限が許可されていないため、リマインダー通知は表示されません")
+    val notificationPermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestPermission(),
+        ) { isGranted ->
+            if (!isGranted) {
+                coroutineScope.launch {
+                    snackbarHostState.showSnackbar("通知権限が許可されていないため、リマインダー通知は表示されません")
+                }
             }
         }
-    }
 
     LaunchedEffect(viewModel, snackbarHostState) {
         viewModel.uiEvent.collect { event ->
             when (event) {
-                is TaskEditorUiEvent.NavigateBack -> onNavigateBack(event.showInexactAlarmNotice)
+                is TaskEditorUiEvent.NavigateBack -> currentOnNavigateBack(event.showInexactAlarmNotice)
                 is TaskEditorUiEvent.ShowErrorMessage -> {
                     snackbarHostState.showSnackbar(event.message)
                 }
@@ -123,6 +127,7 @@ fun TaskEditorScreen(
     }
 
     Scaffold(
+        modifier = modifier,
         topBar = {
             TopAppBar(
                 title = {
@@ -132,20 +137,21 @@ fun TaskEditorScreen(
                     IconButton(onClick = { onNavigateBack(false) }) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "戻る"
+                            contentDescription = "戻る",
                         )
                     }
-                }
+                },
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         if (uiState.isLoading) {
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding),
+                contentAlignment = Alignment.Center,
             ) {
                 CircularProgressIndicator()
             }
@@ -153,12 +159,13 @@ fun TaskEditorScreen(
         }
 
         Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // 1. タイトル入力
             OutlinedTextField(
@@ -167,11 +174,12 @@ fun TaskEditorScreen(
                 label = { Text("タスク名 *") },
                 placeholder = { Text("2文字以上で入力") },
                 isError = uiState.titleError != null,
-                supportingText = uiState.titleError?.let { errorMsg ->
-                    { Text(text = errorMsg) }
-                },
+                supportingText =
+                    uiState.titleError?.let { errorMsg ->
+                        { Text(text = errorMsg) }
+                    },
                 singleLine = true,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             // 2. メモ入力
@@ -182,29 +190,31 @@ fun TaskEditorScreen(
                 placeholder = { Text("補足事項（任意）") },
                 minLines = 3,
                 maxLines = 5,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             // 3. 優先度選択
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "優先度",
-                    style = MaterialTheme.typography.titleSmall
+                    style = MaterialTheme.typography.titleSmall,
                 )
-                val priorities = listOf(
-                    Priority.HIGH to "高 (High)",
-                    Priority.NORMAL to "通常 (Normal)",
-                    Priority.LOW to "低 (Low)"
-                )
+                val priorities =
+                    listOf(
+                        Priority.HIGH to "高 (High)",
+                        Priority.NORMAL to "通常 (Normal)",
+                        Priority.LOW to "低 (Low)",
+                    )
                 SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     priorities.forEachIndexed { index, (priority, label) ->
                         SegmentedButton(
                             selected = uiState.priority == priority,
                             onClick = { viewModel.onPriorityChanged(priority) },
-                            shape = SegmentedButtonDefaults.itemShape(
-                                index = index,
-                                count = priorities.size
-                            )
+                            shape =
+                                SegmentedButtonDefaults.itemShape(
+                                    index = index,
+                                    count = priorities.size,
+                                ),
                         ) {
                             Text(label)
                         }
@@ -217,15 +227,15 @@ fun TaskEditorScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(
                         text = "完了済みとしてマーク",
-                        style = MaterialTheme.typography.titleSmall
+                        style = MaterialTheme.typography.titleSmall,
                     )
                     Switch(
                         checked = uiState.isCompleted,
-                        onCheckedChange = viewModel::onCompletedChanged
+                        onCheckedChange = viewModel::onCompletedChanged,
                     )
                 }
             }
@@ -236,28 +246,28 @@ fun TaskEditorScreen(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     text = "完了期限日",
-                    style = MaterialTheme.typography.titleSmall
+                    style = MaterialTheme.typography.titleSmall,
                 )
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     val dateFormatter = remember { DateTimeFormatter.ofPattern("yyyy/MM/dd") }
                     OutlinedButton(onClick = { showDueDatePicker = true }) {
                         Icon(
                             imageVector = Icons.Default.CalendarToday,
-                            contentDescription = null
+                            contentDescription = null,
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = uiState.dueDate?.format(dateFormatter) ?: "期限日を選択"
+                            text = uiState.dueDate?.format(dateFormatter) ?: "期限日を選択",
                         )
                     }
                     if (uiState.dueDate != null) {
                         IconButton(onClick = { viewModel.onDueDateSelected(null) }) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "期限日をクリア"
+                                contentDescription = "期限日をクリア",
                             )
                         }
                     }
@@ -271,18 +281,18 @@ fun TaskEditorScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Default.NotificationsActive,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary
+                            tint = MaterialTheme.colorScheme.primary,
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "リマインダー通知",
-                            style = MaterialTheme.typography.titleSmall
+                            style = MaterialTheme.typography.titleSmall,
                         )
                     }
                     Switch(
@@ -292,42 +302,43 @@ fun TaskEditorScreen(
                                 requestNotificationPermissionIfNeeded(context, notificationPermissionLauncher)
                             }
                             viewModel.onReminderToggled(enabled)
-                        }
+                        },
                     )
                 }
 
                 uiState.reminderAtEpochMillis?.let { reminderMillis ->
                     val zone = remember { ZoneId.systemDefault() }
-                    val zonedDateTime = remember(reminderMillis) {
-                        Instant.ofEpochMilli(reminderMillis).atZone(zone)
-                    }
+                    val zonedDateTime =
+                        remember(reminderMillis) {
+                            Instant.ofEpochMilli(reminderMillis).atZone(zone)
+                        }
                     val dateText = zonedDateTime.format(DateTimeFormatter.ofPattern("yyyy/MM/dd"))
                     val timeText = zonedDateTime.format(DateTimeFormatter.ofPattern("HH:mm"))
 
                     // クイック相対時間プリセット（旧 Minutes / Hours / Days 操作のモダン代替）
                     FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         FilterChip(
                             selected = false,
                             onClick = { viewModel.onReminderRelativeAdded(10 * 60 * 1000L) },
-                            label = { Text("10分後") }
+                            label = { Text("10分後") },
                         )
                         FilterChip(
                             selected = false,
                             onClick = { viewModel.onReminderRelativeAdded(60 * 60 * 1000L) },
-                            label = { Text("1時間後") }
+                            label = { Text("1時間後") },
                         )
                         FilterChip(
                             selected = false,
                             onClick = { viewModel.onReminderRelativeAdded(24 * 60 * 60 * 1000L) },
-                            label = { Text("24時間後") }
+                            label = { Text("24時間後") },
                         )
                     }
 
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         OutlinedButton(onClick = { showReminderDatePicker = true }) {
                             Icon(Icons.Default.CalendarToday, contentDescription = null)
@@ -345,7 +356,7 @@ fun TaskEditorScreen(
                         TextButton(onClick = { openExactAlarmSettings(context) }) {
                             Text(
                                 text = "※ 通知時刻を厳密にするには「アラームとリマインダー」を許可してください",
-                                style = MaterialTheme.typography.bodySmall
+                                style = MaterialTheme.typography.bodySmall,
                             )
                         }
                     }
@@ -355,7 +366,7 @@ fun TaskEditorScreen(
                     Text(
                         text = errorMsg,
                         color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
@@ -366,7 +377,7 @@ fun TaskEditorScreen(
             Button(
                 onClick = viewModel::onSaveClick,
                 enabled = !uiState.isSaving,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(if (uiState.isEditMode) "更新する" else "保存する")
             }
@@ -375,10 +386,11 @@ fun TaskEditorScreen(
 
     // Due Date 用 DatePickerDialog
     if (showDueDatePicker) {
-        val initialMillis = uiState.dueDate
-            ?.atStartOfDay(ZoneOffset.UTC)
-            ?.toInstant()
-            ?.toEpochMilli()
+        val initialMillis =
+            uiState.dueDate
+                ?.atStartOfDay(ZoneOffset.UTC)
+                ?.toInstant()
+                ?.toEpochMilli()
         val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
 
         DatePickerDialog(
@@ -387,12 +399,13 @@ fun TaskEditorScreen(
                 TextButton(
                     onClick = {
                         val selectedMillis = datePickerState.selectedDateMillis
-                        val selectedDate = selectedMillis?.let {
-                            Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                        }
+                        val selectedDate =
+                            selectedMillis?.let {
+                                Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
+                            }
                         viewModel.onDueDateSelected(selectedDate)
                         showDueDatePicker = false
-                    }
+                    },
                 ) {
                     Text("OK")
                 }
@@ -401,7 +414,7 @@ fun TaskEditorScreen(
                 TextButton(onClick = { showDueDatePicker = false }) {
                     Text("キャンセル")
                 }
-            }
+            },
         ) {
             DatePicker(state = datePickerState)
         }
@@ -410,9 +423,10 @@ fun TaskEditorScreen(
     // Reminder 日付用 DatePickerDialog
     if (showReminderDatePicker) {
         val zone = remember { ZoneId.systemDefault() }
-        val initialDate = uiState.reminderAtEpochMillis?.let {
-            Instant.ofEpochMilli(it).atZone(zone).toLocalDate()
-        } ?: LocalDate.now()
+        val initialDate =
+            uiState.reminderAtEpochMillis?.let {
+                Instant.ofEpochMilli(it).atZone(zone).toLocalDate()
+            } ?: LocalDate.now()
         val initialMillis = initialDate.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         val datePickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
 
@@ -422,13 +436,15 @@ fun TaskEditorScreen(
                 TextButton(
                     onClick = {
                         datePickerState.selectedDateMillis?.let { millis ->
-                            val pickedDate = Instant.ofEpochMilli(millis)
-                                .atZone(ZoneOffset.UTC)
-                                .toLocalDate()
+                            val pickedDate =
+                                Instant
+                                    .ofEpochMilli(millis)
+                                    .atZone(ZoneOffset.UTC)
+                                    .toLocalDate()
                             viewModel.onReminderDateSelected(pickedDate)
                         }
                         showReminderDatePicker = false
-                    }
+                    },
                 ) {
                     Text("OK")
                 }
@@ -437,7 +453,7 @@ fun TaskEditorScreen(
                 TextButton(onClick = { showReminderDatePicker = false }) {
                     Text("キャンセル")
                 }
-            }
+            },
         ) {
             DatePicker(state = datePickerState)
         }
@@ -446,15 +462,17 @@ fun TaskEditorScreen(
     // Reminder 時刻用 TimePickerDialog
     if (showReminderTimePicker) {
         val zone = remember { ZoneId.systemDefault() }
-        val currentTime = uiState.reminderAtEpochMillis?.let {
-            Instant.ofEpochMilli(it).atZone(zone).toLocalTime()
-        } ?: java.time.LocalTime.of(9, 0)
+        val currentTime =
+            uiState.reminderAtEpochMillis?.let {
+                Instant.ofEpochMilli(it).atZone(zone).toLocalTime()
+            } ?: java.time.LocalTime.of(9, 0)
 
-        val timePickerState = rememberTimePickerState(
-            initialHour = currentTime.hour,
-            initialMinute = currentTime.minute,
-            is24Hour = true
-        )
+        val timePickerState =
+            rememberTimePickerState(
+                initialHour = currentTime.hour,
+                initialMinute = currentTime.minute,
+                is24Hour = true,
+            )
 
         AlertDialog(
             onDismissRequest = { showReminderTimePicker = false },
@@ -463,10 +481,10 @@ fun TaskEditorScreen(
                     onClick = {
                         viewModel.onReminderTimeSelected(
                             hour = timePickerState.hour,
-                            minute = timePickerState.minute
+                            minute = timePickerState.minute,
                         )
                         showReminderTimePicker = false
-                    }
+                    },
                 ) {
                     Text("OK")
                 }
@@ -478,42 +496,42 @@ fun TaskEditorScreen(
             },
             text = {
                 TimePicker(state = timePickerState)
-            }
+            },
         )
     }
 }
 
 private fun requestNotificationPermissionIfNeeded(
     context: Context,
-    launcher: androidx.activity.result.ActivityResultLauncher<String>
+    launcher: androidx.activity.result.ActivityResultLauncher<String>,
 ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        val granted = ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
+        val granted =
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS,
+            ) == PackageManager.PERMISSION_GRANTED
         if (!granted) {
             launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 }
 
-private fun canScheduleExactAlarms(context: Context): Boolean {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+private fun canScheduleExactAlarms(context: Context): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         alarmManager.canScheduleExactAlarms()
     } else {
         true
     }
-}
 
 private fun openExactAlarmSettings(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-        val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-            data = Uri.fromParts("package", context.packageName, null)
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        }
+        val intent =
+            Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                data = Uri.fromParts("package", context.packageName, null)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
         runCatching { context.startActivity(intent) }
     }
 }
-

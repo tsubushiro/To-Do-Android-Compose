@@ -10,4 +10,3 @@ sealed interface ReminderScheduleResult {
     /** SCHEDULE_EXACT_ALARM 未許可のため setAndAllowWhileIdle() にフォールバック */
     data object InexactFallbackScheduled : ReminderScheduleResult
 }
-

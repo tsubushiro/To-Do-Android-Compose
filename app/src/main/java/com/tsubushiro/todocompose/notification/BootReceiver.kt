@@ -14,11 +14,13 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class BootReceiver : BroadcastReceiver() {
-
     @Inject
     lateinit var rescheduleAllRemindersUseCase: RescheduleAllRemindersUseCase
 
-    override fun onReceive(context: Context, intent: Intent?) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent?,
+    ) {
         val action = intent?.action ?: return
         if (!isTargetAction(action)) return
 
@@ -45,4 +47,3 @@ class BootReceiver : BroadcastReceiver() {
         action == Intent.ACTION_BOOT_COMPLETED ||
             action == AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED
 }
-

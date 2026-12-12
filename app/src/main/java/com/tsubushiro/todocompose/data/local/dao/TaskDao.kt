@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface TaskDao {
-
     @Query("SELECT * FROM tasks ORDER BY is_completed ASC, created_at_epoch_millis DESC")
     fun observeAllTasks(): Flow<List<TaskEntity>>
 
@@ -30,6 +29,9 @@ interface TaskDao {
     suspend fun deleteTaskById(taskId: Long)
 
     @Query("UPDATE tasks SET is_completed = :isCompleted, updated_at_epoch_millis = :updatedAt WHERE id = :taskId")
-    suspend fun updateCompletion(taskId: Long, isCompleted: Boolean, updatedAt: Long)
+    suspend fun updateCompletion(
+        taskId: Long,
+        isCompleted: Boolean,
+        updatedAt: Long,
+    )
 }
-

@@ -9,7 +9,7 @@ import com.tsubushiro.todocompose.data.local.entity.TaskEntity
 @Database(
     entities = [TaskEntity::class],
     version = 2,
-    exportSchema = true
+    exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -19,4 +19,3 @@ abstract class AppDatabase : RoomDatabase() {
         const val DATABASE_NAME = "ToDoDb.db"
     }
 }
-

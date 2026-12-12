@@ -14,8 +14,7 @@ data class TaskEditorUiState(
     val titleError: String? = null,
     val reminderError: String? = null,
     val isLoading: Boolean = false,
-    val isSaving: Boolean = false
+    val isSaving: Boolean = false,
 ) {
     val isEditMode: Boolean get() = taskId != null
 }
-
