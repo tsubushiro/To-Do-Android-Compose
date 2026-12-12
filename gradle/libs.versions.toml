@@ -16,7 +16,7 @@ kotlinxSerializationJson = "1.7.3"
 
 # Room & Hilt & Coroutines
 room = "2.6.1"
-hilt = "2.57.1"
+hilt = "2.61"
 hiltNavigationCompose = "1.2.0"
 coroutines = "1.9.0"
 
