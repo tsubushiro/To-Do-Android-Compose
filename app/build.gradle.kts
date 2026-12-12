@@ -85,7 +85,7 @@ android {
                 // Maven Central の代わりに高速・安定な Google の Maven Central ミラーを使用
                 it.systemProperty(
                     "robolectric.dependency.repo.url",
-                    "https://googleapis.com"
+                    "https://maven-central.storage-download.googleapis.com/maven2/"
                 )
                 it.systemProperty("robolectric.dependency.repo.id", "google-mirror")
             }
