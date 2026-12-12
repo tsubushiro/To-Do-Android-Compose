@@ -1,10 +1,10 @@
 name: Android CI
 # push時はコミットメッセージ、手動時は指定タイトル or '手動実行' を表示
 run-name: >-
-  ${{ 
-    github.event_name == 'push' && github.event.head_commit.message || 
-    inputs.title || 
-    '手動実行' 
+  ${{
+    github.event_name == 'push' && github.event.head_commit.message ||
+    inputs.title ||
+    '手動実行'
   }} (@${{ github.actor }})
 
 on:
@@ -15,6 +15,7 @@ on:
       - "develop/**"
     paths-ignore:
       - '.github/workflows/**'
+      - '.github/**'
   pull_request:
     branches:
       - master
