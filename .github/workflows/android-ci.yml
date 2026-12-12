@@ -73,7 +73,7 @@ jobs:
 
       - name: Upload Lint Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: lint-report-debug
           path: app/build/reports/lint-results-debug.html
@@ -81,7 +81,7 @@ jobs:
 
       - name: Upload Unit Test Report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: unit-test-report-debug
           path: app/build/reports/tests/testDebugUnitTest/
@@ -89,7 +89,7 @@ jobs:
 
       - name: Upload Static Analysis Reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: static-analysis-reports
           path: |
