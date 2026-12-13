@@ -51,7 +51,7 @@ flowchart LR
 #### ① 旧コードの課題（根拠）
 - **API 26+ バックグラウンド実行制限**：旧 `AlarmRecever` が `context.startService(NotificationService)` を呼んでおり、アプリがバックグラウンドにあると `IllegalStateException` でクラッシュする構造でした。さらに `NotificationService` は `stopSelf()` を呼ばず常駐リークしていました。
 - **API 31+/33+ 権限モデル未対応**：`POST_NOTIFICATIONS`（Android 13+）や `SCHEDULE_EXACT_ALARM`（Android 12+/14+）のチェックがなく、通知が出ない・例外発生のリスクがありました。
-- **過剰な公開範囲と不要権限**：すべてのコンポーネントが `android:exported="true"` で、未使用の `SYSTEM_ALERT_WINDOW` / `WAKE_LOCK` が残存していました。
+- **API 31+ の `android:exported` 明示要件と不要権限**：オリジナル版は API 31 未満時代の設計のため `android:exported` が未指定（Android 12+ では明示が必須）であり、未使用の `SYSTEM_ALERT_WINDOW` / `WAKE_LOCK` パーミッションも残存していました。
 - **端末再起動でアラーム消失**：リマインダー時刻が DB 未保存かつ `BOOT_COMPLETED` 非対応のため、再起動後に全リマインダーが消滅していました。
 
 #### ② 設計判断（ADR：なぜ `AlarmManager` + `SCHEDULE_EXACT_ALARM` + フォールバックを選んだか）
